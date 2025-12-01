@@ -5,32 +5,22 @@ using System.Linq;
 
 class CatchThePresents
 {
-    // === NOVÉ NASTAVENÍ: Větší Hitbox a Velmi nízká obtížnost ===
     private const int SIRKA_KONZOLE = 30;
     private const int VYSKA_KONZOLE = 15;
     private const int RYCHLOST_HRY_MS = 200;
-
-    // KLÍČOVÁ ZMĚNA: Větší Hitbox Santy (z 1 na 5)
     private const int SANTA_SIRKA = 5;
-
-    // Nízká pravděpodobnost generování
     private const int GENERACE_DÁRKU_ŠANCE = 2;
-
-    // CÍL HRY
     private const int CILOVE_SKORE = 120;
 
-    // Sníh
     private const int SNIH_KAPKY = 10;
     private static List<(int X, int Y)> snih = new List<(int X, int Y)>();
     private static readonly ConsoleColor[] barvyOkoli = new[] { ConsoleColor.DarkBlue, ConsoleColor.Black, ConsoleColor.DarkCyan };
 
-    // === ASCII Art (beze změny) ===
     private const string SANTA_ART = "🎅";
     private const string DAREK_ART = "🎁";
     private const string UHLI_ART = "⚫";
     private const string SNIH_ART = "*";
 
-    // === Proměnné Hry ===
     private static int santaX;
     private static int score;
     private static bool konecHry;
@@ -55,7 +45,6 @@ class CatchThePresents
             animacniCykly++;
         }
 
-        // Zkontrolujeme, zda hra skončila vítězstvím nebo prohrou
         if (score >= CILOVE_SKORE)
         {
             ZobrazVitezstvi();
@@ -100,12 +89,10 @@ class CatchThePresents
 
             if (key.Key == ConsoleKey.LeftArrow)
             {
-                // Santa se posune jen o 1 pozici, ale maže se v plné šířce HITBOXU
                 santaX = Math.Max(1, santaX - 1);
             }
             else if (key.Key == ConsoleKey.RightArrow)
             {
-                // Omezení pohybu na nové širší rozměry Santy
                 santaX = Math.Min(SIRKA_KONZOLE - SANTA_SIRKA - 1, santaX + 1);
             }
 
@@ -118,14 +105,12 @@ class CatchThePresents
 
     static void AktualizujHru()
     {
-        // === 1. Kontrola Vítězství ===
         if (score >= CILOVE_SKORE)
         {
             konecHry = true;
             return;
         }
 
-        // === 2. Generování a Pohyb objektů ===
         if (random.Next(1, 10) <= GENERACE_DÁRKU_ŠANCE)
         {
             int novaX = random.Next(1, SIRKA_KONZOLE - 1);
@@ -146,10 +131,8 @@ class CatchThePresents
             SmazObjekt(obj.X, obj.Y);
             obj.Y++;
 
-            // --- Detekce Kolize (Pád na spodní řádek) ---
             if (obj.Y >= VYSKA_KONZOLE - 1)
             {
-                // KLÍČOVÁ ZMĚNA: Hitbox je SantaX až SantaX + SANTA_SIRKA
                 bool chyceno = obj.X >= santaX && obj.X < santaX + SANTA_SIRKA;
 
                 if (chyceno)
@@ -170,7 +153,6 @@ class CatchThePresents
             }
         }
 
-        // === 3. Pohyb sněhu ===
         for (int i = 0; i < snih.Count; i++)
         {
             SmazObjekt(snih[i].X, snih[i].Y);
@@ -186,7 +168,6 @@ class CatchThePresents
             snih[i] = (x, y);
         }
 
-        // Kontrola prohry
         if (score < 0)
         {
             konecHry = true;
@@ -195,7 +176,6 @@ class CatchThePresents
 
     static void VykresliHru()
     {
-        // ... (Blikající okraje, sníh, a padající objekty - beze změny) ...
         Console.BackgroundColor = barvyOkoli[animacniCykly % barvyOkoli.Length];
 
         for (int i = 0; i < VYSKA_KONZOLE; i++)
@@ -232,12 +212,10 @@ class CatchThePresents
             }
         }
 
-        // === Kreslení Santy (Santa se kreslí na začátek svého Hitboxu) ===
         try
         {
             Console.SetCursorPosition(santaX, VYSKA_KONZOLE - 1);
             Console.ForegroundColor = ConsoleColor.Red;
-            // Santa je centrován do svého Hitboxu, ale kreslí se jen 1 emoji.
             int padding = (SANTA_SIRKA - 1) / 2;
             Console.SetCursorPosition(santaX + padding, VYSKA_KONZOLE - 1);
             Console.Write(SANTA_ART);
@@ -245,7 +223,6 @@ class CatchThePresents
         }
         catch (ArgumentOutOfRangeException) { }
 
-        // === Zobrazení Skóre ===
         Console.SetCursorPosition(0, VYSKA_KONZOLE);
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.Write(new string('=', SIRKA_KONZOLE));
@@ -271,14 +248,12 @@ class CatchThePresents
     {
         try
         {
-            // KLÍČOVÁ ZMĚNA: Mažeme celou šířku Hitboxu (SANTA_SIRKA), aby nezůstaly stopy.
             Console.SetCursorPosition(x, y);
             Console.Write(new string(' ', SANTA_SIRKA));
         }
         catch (ArgumentOutOfRangeException) { }
     }
 
-    // === Nová Metoda pro Vítězství ===
     static void ZobrazVitezstvi()
     {
         Console.Clear();
